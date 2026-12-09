@@ -40,9 +40,11 @@ export function parse (args: Iterable<string>) {
         msg: 'invalid num',
     });
 
-    if (Number.isSafeInteger(Number(account)) === false) {
-        throw new Error('invalid account index', { cause: account });
-    }
+    make_integer(account, {
+        min: 0,
+        max: MAX_HARDENED_INDEX - 1,
+        msg: 'invalid account index',
+    });
 
     const change = internal ? 1 : 0;
 

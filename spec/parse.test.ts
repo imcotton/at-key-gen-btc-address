@@ -20,6 +20,21 @@ describe('parse', function () {
 
         assert_strict.throws(() => parse([        '-a', 'wat' ]));
         assert_strict.throws(() => parse([ '--account', '4.2' ]));
+        assert_strict.throws(() => parse([ '--account', '-1' ]));
+        assert_strict.throws(() => parse([ '--account', '2147483648' ]));
+        assert_strict.throws(() => parse([ '--account', 'Infinity' ]));
+        assert_strict.throws(() => parse([ '--account', '9007199254740992' ]));
+
+    });
+
+    it('accepts account indexes from zero through the unhardened limit', function () {
+
+        assert_strict.equal(parse([]).account, '0');
+        assert_strict.equal(parse([ '--account', '0' ]).account, '0');
+        assert_strict.equal(
+            parse([ '--account', '2147483647' ]).account,
+            '2147483647',
+        );
 
     });
 
