@@ -77,5 +77,44 @@ describe('parse', function () {
 
     });
 
+    it('throws on conflicting key options', function () {
+
+        const combinations = [
+            [ '--export-xprv', '--export-xpub' ],
+            [ '--import-xprv', 'xprv', '--import-xpub', 'xpub' ],
+            [ '--import-xprv=', '--export-xprv' ],
+            [ '--export-xprv', '--import-xprv', 'xprv' ],
+            [ '--export-xpub', '--import-xpub', 'xpub' ],
+            [ '--export-xprv', '--import-xpub', 'xpub' ],
+            [ '--export-xpub', '--import-xprv', 'xprv' ],
+        ];
+
+        for (const options of combinations) {
+
+            assert_strict.throws(
+                () => parse(options),
+                `expected ${ options.join(' ') } to be rejected`,
+            );
+
+        }
+
+    });
+
+    it('throws on empty imported keys', function () {
+
+        assert_strict.throws(() => parse([
+
+            '--import-xprv=',
+
+        ]), /imported key must not be empty/);
+
+        assert_strict.throws(() => parse([
+
+            '--import-xpub=',
+
+        ]), /imported key must not be empty/);
+
+    });
+
 });
 
