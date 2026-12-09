@@ -23,6 +23,39 @@ describe('parse', function () {
 
     });
 
+    it('throws on invalid num', function () {
+
+        for (const num of [
+            '0',
+            '-1',
+            '4.2',
+            'Infinity',
+            'NaN',
+            '9007199254740992',
+            '2147483649',
+            'wat',
+            '1e3',
+            '0x10',
+            '',
+        ]) {
+
+            assert_strict.throws(
+                () => parse([ '--num', num ]),
+                `expected --num ${ JSON.stringify(num) } to be rejected`,
+            );
+
+        }
+
+    });
+
+    it('accepts positive num values within the HD address-index limit', function () {
+
+        assert_strict.equal(parse([]).n, 1);
+        assert_strict.equal(parse([ '--num', '1' ]).n, 1);
+        assert_strict.equal(parse([ '-n', '2147483648' ]).n, 2147483648);
+
+    });
+
     it('throws on unknown options', function () {
 
         assert_strict.throws(() => parse([ '--wat' ]));
