@@ -18,6 +18,18 @@ describe('main', function () {
 
     `.trim().split(/\s+/);
 
+    it('rejects BIP39 mnemonics with invalid checksums', async function () {
+
+        await assert_strict.rejects(
+            () => main(parse([
+                'denial', 'magic', 'satoshi', 'blast', 'forest', 'mixed',
+                'coffee', 'genuine', 'donkey', 'moon', 'sail', 'cave',
+            ])),
+            /invalid BIP39 mnemonic/,
+        );
+
+    });
+
     it('supports --export-xprv --format wpkh', async function () {
 
         const res = await new Promise<string>(async function (resolve) {
