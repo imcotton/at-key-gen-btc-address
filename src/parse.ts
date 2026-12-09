@@ -28,6 +28,13 @@ export function parse (args: Iterable<string>) {
 
     } = values;
 
+    if ([   export_xprv, import_xprv,
+            export_xpub, import_xpub,
+
+    ].filter(Boolean).length > 1) {
+        throw new Error('conflicting key options');
+    }
+
     assert_purpose(format);
 
     const purpose = kinds[format];
