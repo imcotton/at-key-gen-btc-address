@@ -32,13 +32,19 @@ export function parse (args: Iterable<string>) {
 
     const purpose = kinds[format];
 
+    const MAX_HARDENED_INDEX = 0x80000000;
+
+    const n = make_integer(num, {
+        min: 1,
+        max: MAX_HARDENED_INDEX,
+        msg: 'invalid num',
+    });
+
     if (Number.isSafeInteger(Number(account)) === false) {
         throw new Error('invalid account index', { cause: account });
     }
 
     const change = internal ? 1 : 0;
-
-    const n = Number(num) || 1;
 
     const sentence = positionals.length > 0
         ? positionals.join(' ')
@@ -67,6 +73,7 @@ const options = {
     num: {
         short: 'n',
         type: 'string',
+        default: '1',
     },
 
     format: {
@@ -131,6 +138,33 @@ const options = {
 const kinds = { pkh: '44', wpkh: '84', tr: '86' } as const;
 
 export type Purpose = keyof typeof kinds;
+
+
+
+
+
+function make_integer (value: string, {
+
+        min = 0,
+        max = Number.MAX_SAFE_INTEGER,
+        msg = 'invalid integer',
+
+} = {}): number {
+
+    const count = Number(value);
+
+    if (   /^\d+$/.test(value)
+        && Number.isFinite(count)
+        && Number.isSafeInteger(count)
+        && count >= min
+        && count <= max
+    ) {
+        return count;
+    }
+
+    throw new Error(msg, { cause: value });
+
+}
 
 
 
