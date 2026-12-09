@@ -50,6 +50,14 @@ export async function main (
 
     const off = final(() => root.wipePrivateData());
 
+    if ((root.depth !== 0) && (root.depth !== 3)) {
+        return off(function () {
+
+            throw new Error('invalid imported key depth');
+
+        });
+    }
+
     if (xfp) {
         return off(function () {
 
