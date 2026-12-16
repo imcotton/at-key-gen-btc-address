@@ -1,5 +1,5 @@
 import { HDKey } from '@scure/bip32';
-import { mnemonicToSeedWebcrypto } from '@scure/bip39';
+import { mnemonicToSeedWebcrypto, validateMnemonic } from '@scure/bip39';
 
 import type { Result } from './parse.ts';
 import { get_address_by } from './lib.ts';
@@ -49,6 +49,14 @@ export async function main (
     );
 
     const off = final(() => root.wipePrivateData());
+
+    if ((root.depth !== 0) && (root.depth !== 3)) {
+        return off(function () {
+
+            throw new Error('invalid imported key depth');
+
+        });
+    }
 
     if (xfp) {
         return off(function () {
@@ -146,10 +154,19 @@ function make ({ root, purpose, coin, account }: {
 
 function seed_with (passphrase?: string) {
 
-    return (mnemonic: string) => mnemonicToSeedWebcrypto(
-        mnemonic.trim(),
-        passphrase,
-    );
+    return async function (mnemonic: string) {
+
+        const { wordlist } = await import('@scure/bip39/wordlists/english.js');
+
+        const normalized = mnemonic.trim().toLowerCase().replaceAll(/\s+/g, ' ');
+
+        if (validateMnemonic(normalized, wordlist)) {
+            return mnemonicToSeedWebcrypto(normalized, passphrase);
+        }
+
+        throw new Error('invalid BIP39 mnemonic (English wordlist only)');
+
+    };
 
 }
 

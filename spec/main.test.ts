@@ -1,6 +1,9 @@
 import { describe, it, mock } from 'node:test';
 import assert_strict from 'node:assert/strict';
 
+import { HDKey } from '@scure/bip32';
+import { mnemonicToSeedWebcrypto } from '@scure/bip39';
+
 import { main } from '../src/main.ts';
 import { parse } from '../src/parse.ts';
 import { USAGE } from '../src/help.ts';
@@ -17,6 +20,48 @@ describe('main', function () {
         genuine donkey moon sail cave eyebrow burst load
 
     `.trim().split(/\s+/);
+
+    it('rejects BIP39 mnemonics with invalid checksums', async function () {
+
+        await assert_strict.rejects(
+            () => main(parse([
+                'denial', 'magic', 'satoshi', 'blast', 'forest', 'mixed',
+                'coffee', 'genuine', 'donkey', 'moon', 'sail', 'cave',
+            ])),
+            /invalid BIP39 mnemonic/,
+        );
+
+    });
+
+    it('rejects --import-xprv at coin depth', async function () {
+
+        const key = await mnemonicToSeedWebcrypto(mnemonic.join(' '))
+            .then(HDKey.fromMasterSeed)
+            .then(root => root.derive(`m/84'/0'`))
+        ;
+
+        await assert_strict.rejects(() => main(parse([
+
+            '--import-xprv', key.privateExtendedKey,
+
+        ])), /invalid imported key depth/);
+
+    });
+
+    it('rejects --import-xpub at change depth', async function () {
+
+        const key = await mnemonicToSeedWebcrypto(mnemonic.join(' '))
+            .then(HDKey.fromMasterSeed)
+            .then(root => root.derive(`m/84'/0'/0'/0`))
+        ;
+
+        await assert_strict.rejects(() => main(parse([
+
+            '--import-xpub', key.publicExtendedKey,
+
+        ])), /invalid imported key depth/);
+
+    });
 
     it('supports --export-xprv --format wpkh', async function () {
 
