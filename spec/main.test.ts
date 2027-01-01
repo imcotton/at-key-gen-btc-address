@@ -123,6 +123,49 @@ describe('main', function () {
 
     });
 
+    it('wipes both keys on --export-xpub print failure', async function () {
+
+        const original = HDKey.prototype.wipePrivateData;
+
+        const sink = Array.of<HDKey>();
+
+        const wipe = mock.method(
+            HDKey.prototype,
+            'wipePrivateData',
+            function (this: HDKey) {
+                sink.push(this);
+                original.call(this);
+            },
+        );
+
+        try {
+
+            const print = function () {
+                throw new Error('print failed');
+            };
+
+            await assert_strict.rejects(
+                () => main(parse([ '--export-xpub', ...mnemonic ]), print),
+                /print failed/,
+            );
+
+            assert_strict.ok(sink.every(key => key.privateKey === null));
+
+            assert_strict.equal(wipe.mock.callCount(), 2);
+
+            assert_strict.deepEqual(
+                sink.map(key => key.depth).toSorted(),
+                [ 0, 3 ],
+            );
+
+        } finally {
+
+            wipe.mock.restore();
+
+        }
+
+    });
+
     it('supports set --internal flag', async function () {
 
         const res = mock.fn();
