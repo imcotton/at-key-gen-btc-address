@@ -4,7 +4,7 @@ import assert_strict from 'node:assert/strict';
 import { HDKey } from '@scure/bip32';
 import { mnemonicToSeedSync } from '@scure/bip39';
 
-import { get_address_by } from '../src/lib.ts';
+import { get_address_by, NETWORKS } from '../src/lib.ts';
 
 
 
@@ -45,6 +45,32 @@ describe('get_address_by', function () {
         });
 
     }
+
+    it('uses exact addresses for test networks and formats', function () {
+
+        for (const [ network, type, addr ] of [
+
+            [ 'testnet',  'pkh', 'mkdpFsMqfX2uB3xQotdmcy4rux5DaWHpGd' ],
+            [ 'testnet', 'wpkh', 'tb1q8qjdf3dtmzr4gd8zgyhm3dgfuayu7xakla85km' ],
+            [ 'testnet',   'tr', 'tb1plsv2cux8mr26a5tgyx673nuvnqlum5zzt69vw8942h3r2ma6fqfqnum5xf' ],
+
+            [ 'signet',  'pkh', 'mkdpFsMqfX2uB3xQotdmcy4rux5DaWHpGd' ],
+            [ 'signet', 'wpkh', 'tb1q8qjdf3dtmzr4gd8zgyhm3dgfuayu7xakla85km' ],
+            [ 'signet',   'tr', 'tb1plsv2cux8mr26a5tgyx673nuvnqlum5zzt69vw8942h3r2ma6fqfqnum5xf' ],
+
+            [ 'regtest',  'pkh', 'mkdpFsMqfX2uB3xQotdmcy4rux5DaWHpGd' ],
+            [ 'regtest', 'wpkh', 'bcrt1q8qjdf3dtmzr4gd8zgyhm3dgfuayu7xaka57epj' ],
+            [ 'regtest',   'tr', 'bcrt1plsv2cux8mr26a5tgyx673nuvnqlum5zzt69vw8942h3r2ma6fqfq793jnn' ],
+
+        ] as const) {
+
+            const f = get_address_by(type, NETWORKS[network]);
+
+            assert_strict.equal(f(key), addr, `${ network }/${ type }`);
+
+        }
+
+    });
 
     it('throws on invalid HDKey', function () {
 
