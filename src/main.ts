@@ -77,7 +77,13 @@ export async function main (
     });
 
     if (export_xpub) {
-        return off(() => print(extend.publicExtendedKey));
+        return off(function () {
+
+            const out = final(() => extend.wipePrivateData());
+
+            out(() => print(extend.publicExtendedKey));
+
+        });
     }
 
     const convert = get_address_by(format);
