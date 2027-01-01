@@ -3,3 +3,4 @@ deno.lock
 dist/
 npm/
 coverage/
+node_modules/
