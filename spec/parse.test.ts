@@ -16,6 +16,47 @@ describe('parse', function () {
 
     });
 
+    it('defaults to mainnet and accepts the supported networks', function () {
+
+        assert_strict.equal(parse([]).network, 'mainnet');
+
+        for (const network of [
+            'testnet',
+            'signet',
+            'regtest',
+        ]) {
+
+            assert_strict.equal(
+                parse([ '--network', network ]).network,
+                network,
+            );
+
+        }
+
+        for (const network of [ 'testnet3', 'testnet4' ]) {
+
+            assert_strict.equal(
+                parse([ '--network', network ]).network,
+                'testnet',
+            );
+
+        }
+
+    });
+
+    it('throws on an unsupported network', function () {
+
+        for (const network of [ 'tegtest', 'testnet5' ]) {
+
+            assert_strict.throws(
+                () => parse([ '--network', network ]),
+                /invalid key/,
+            );
+
+        }
+
+    });
+
     it('throws on invalid account', function () {
 
         assert_strict.throws(() => parse([        '-a', 'wat' ]));

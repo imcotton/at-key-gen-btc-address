@@ -49,6 +49,7 @@ yarn dlx gen-btc-address
         -a, --account        (default 0)
         -i, --internal       toggle as the change address
         -f, --format         one of: tr / pkh / wpkh (default)
+            --network        one of: mainnet (default) / testnet / signet / regtest
         -p, --passphrase
         -v, --verbose
         -h, --help

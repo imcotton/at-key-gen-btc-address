@@ -1,5 +1,7 @@
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 
+import { NETWORKS } from './lib.ts';
+
 
 
 
@@ -16,6 +18,8 @@ export function parse (args: Iterable<string>) {
 
     const {
 
+        network: network_name,
+
         format, account, internal, num,
 
         'export-xprv': export_xprv,
@@ -27,6 +31,11 @@ export function parse (args: Iterable<string>) {
         ...rest
 
     } = values;
+
+    const network = make_dict_key(
+        network_name.replace(/^testnet[34]$/, 'testnet'),
+        NETWORKS,
+    );
 
     if ([   export_xprv === true, import_xprv != null,
             export_xpub === true, import_xpub != null,
@@ -66,7 +75,7 @@ export function parse (args: Iterable<string>) {
 
     return {
 
-        format, purpose, account, change, n, sentence,
+        network, format, purpose, account, change, n, sentence,
 
         export_xprv, import_xprv,
         export_xpub, import_xpub,
@@ -93,6 +102,11 @@ const options = {
         short: 'f',
         type: 'string',
         default: 'wpkh',
+    },
+
+    network: {
+        type: 'string',
+        default: 'mainnet',
     },
 
     account: {
@@ -190,6 +204,25 @@ function assert_purpose (type: string): asserts type is Purpose {
     }
 
     throw new Error('invalid Purpose', { cause: type });
+
+}
+
+
+
+
+
+function make_dict_key <T extends Record<string, unknown>> (
+
+        key: string,
+        dict: T,
+
+): keyof T {
+
+    if (Object.hasOwn(dict, key)) {
+        return key;
+    }
+
+    throw new Error('invalid key', { cause: key });
 
 }
 

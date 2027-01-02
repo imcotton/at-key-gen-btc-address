@@ -83,6 +83,56 @@ describe('main', function () {
 
     });
 
+    it('uses test-network extended-key versions for import and export', async function () {
+
+        const xprv = await new Promise<string>(async function (resolve) {
+
+            await main(parse([
+                '--network', 'testnet',
+                '--export-xprv',
+                ...mnemonic,
+            ]), resolve);
+
+        });
+
+        assert_strict.ok(xprv.startsWith('tprv'));
+
+        const xpub = await new Promise<string>(async function (resolve) {
+
+            await main(parse([
+                '--network', 'signet',
+                '--export-xpub',
+                ...mnemonic,
+            ]), resolve);
+
+        });
+
+        assert_strict.ok(xpub.startsWith('tpub'));
+
+        const importedXpub = await new Promise<string>(async function (resolve) {
+
+            await main(parse([
+                '--network', 'testnet',
+                '--import-xpub', xpub,
+            ]), resolve);
+
+        });
+
+        assert_strict.ok(importedXpub.startsWith('tb1'));
+
+        const imported = await new Promise<string>(async function (resolve) {
+
+            await main(parse([
+                '--network', 'testnet',
+                '--import-xprv', xprv,
+            ]), resolve);
+
+        });
+
+        assert_strict.ok(imported.startsWith('tb1'));
+
+    });
+
     it('supports --export-xpub --format pkh', async function () {
 
         const res = await new Promise<string>(async function (resolve) {
@@ -194,6 +244,35 @@ describe('main', function () {
             `m/44'/0'/9'/0/0`,
             '16ikowat1deoZjwNnpDvLrPTvJiu3As4xB',
         ]);
+
+    });
+
+    it('uses the test network path and address encoding', async function () {
+
+        const networks = [
+            [ 'testnet', 'tb1' ],
+            [ 'signet', 'tb1' ],
+            [ 'regtest', 'bcrt1' ],
+        ] as const;
+
+        for (const [ network, prefix ] of networks) {
+
+            const res = mock.fn();
+
+            await main(parse([
+                '--network', network,
+                '--verbose',
+                ...mnemonic,
+            ]), res);
+
+            const [ path, address ] = res.mock.calls.at(0)?.arguments ?? [];
+
+            assert_strict.equal(path, `m/84'/1'/0'/0/0`);
+
+            assert_strict.ok(typeof address === 'string');
+            assert_strict.ok(address.startsWith(prefix));
+
+        }
 
     });
 

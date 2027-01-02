@@ -1,8 +1,8 @@
-import { HDKey } from '@scure/bip32';
+import { HDKey, type Versions } from '@scure/bip32';
 import { mnemonicToSeedWebcrypto, validateMnemonic } from '@scure/bip39';
 
 import type { Result } from './parse.ts';
-import { get_address_by } from './lib.ts';
+import { get_address_by, NETWORKS } from './lib.ts';
 import { USAGE } from './help.ts';
 
 
@@ -13,7 +13,7 @@ export async function main (
 
         {
 
-            format, purpose, account, change,
+            network, format, purpose, account, change,
             sentence, passphrase,
             export_xprv, import_xprv,
             export_xpub, import_xpub,
@@ -32,19 +32,24 @@ export async function main (
         return print(USAGE);
     }
 
-    const coin = '0';
+    const coin = network === 'mainnet' ? '0' : '1';
+
+    const versions = unless(network === 'mainnet', {
+          public: 0x043587cf,
+         private: 0x04358394,
+    });
 
     const xprv_OR_xpub = import_xprv || import_xpub;
 
     const root = await (xprv_OR_xpub
 
         ? Promise.resolve(xprv_OR_xpub)
-            .then(HDKey.fromExtendedKey)
+            .then(fromExtendedKey(versions))
 
         : Promise.resolve(sentence)
             .then(otherwise(text_stdin))
             .then(seed_with(passphrase))
-            .then(HDKey.fromMasterSeed)
+            .then(fromMasterSeed(versions))
 
     );
 
@@ -86,7 +91,7 @@ export async function main (
         });
     }
 
-    const convert = get_address_by(format);
+    const convert = get_address_by(format, NETWORKS[network]);
 
     for (let index = 0; index < n; index += 1) {
 
@@ -180,6 +185,26 @@ function seed_with (passphrase?: string) {
 
 
 
+function fromExtendedKey (versions?: Versions) {
+
+    return (key: string) => HDKey.fromExtendedKey(key, versions);
+
+}
+
+
+
+
+
+function fromMasterSeed (versions?: Versions) {
+
+    return (seed: Uint8Array) => HDKey.fromMasterSeed(seed, versions);
+
+}
+
+
+
+
+
 function otherwise <T> (f?: IO_or_Task<T>) {
 
     return function (x?: T) {
@@ -193,6 +218,18 @@ function otherwise <T> (f?: IO_or_Task<T>) {
         return res;
 
     };
+
+}
+
+
+
+
+
+function unless <T> (cond: boolean, res: T) {
+
+    if (!cond) {
+        return res;
+    }
 
 }
 

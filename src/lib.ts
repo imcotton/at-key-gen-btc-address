@@ -1,5 +1,6 @@
 import { p2tr, p2pkh, p2wpkh } from '@scure/btc-signer/payment.js';
-import { NETWORK, pubECDSA, pubSchnorr } from '@scure/btc-signer/utils.js';
+import { pubECDSA, pubSchnorr } from '@scure/btc-signer/utils.js';
+import { NETWORK, TEST_NETWORK } from '@scure/btc-signer/utils.js';
 import type { BTC_NETWORK } from '@scure/btc-signer/utils.js';
 
 
@@ -13,6 +14,24 @@ type Bytes = Uint8Array;
 type Format = 'pkh' | 'wpkh' | 'tr';
 
 type HDKey = PRR<'publicKey' | 'privateKey', Bytes | null | undefined>;
+
+
+
+
+
+const REGTEST_NETWORK: BTC_NETWORK = {
+    ...TEST_NETWORK,
+    bech32: 'bcrt',
+};
+
+export const NETWORKS = {
+
+    mainnet: NETWORK,
+    testnet: TEST_NETWORK,
+     signet: TEST_NETWORK,
+    regtest: REGTEST_NETWORK,
+
+} satisfies Record<string, BTC_NETWORK>;
 
 
 
